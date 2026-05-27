@@ -1,0 +1,89 @@
+use std::thread;
+use std::time::Duration;
+
+const FILAS: usize = 20;
+const COLUMNAS: usize = 40;
+
+fn main() {
+    // 1. Inicializar el tablero con algunas células vivas aleatorias
+    let mut tablero = [[false; COLUMNAS]; FILAS];
+    
+    // Un patrón inicial clásico (Blinker / Oscilador)
+    tablero[10][19] = true;
+    tablero[10][20] = true;
+    tablero[10][21] = true;
+    
+    // Otro patrón para darle vida
+    tablero[11][20] = true;
+    tablero[9][20] = true;
+
+    // Bucle principal del juego
+    loop {
+        // Limpiar la pantalla de la terminal de forma nativa
+        print!("{}[2J{}[1;1H", 27 as char, 27 as char);
+
+        // 2. Dibujar el tablero en la terminal
+        for fila in 0..FILAS {
+            for col in 0..COLUMNAS {
+                if tablero[fila][col] {
+                    print!("██"); // Célula viva
+                } else {
+                    print!("  "); // Espacio vacío (muerta)
+                }
+            }
+            println!();
+        }
+
+        // 3. Calcular la lógica de la siguiente generación
+        let mut siguiente_tablero = tablero;
+
+        for r in 0..FILAS {
+            for c in 0..COLUMNAS {
+                let vecinas_vivas = contar_vecinas(&tablero, r, c);
+
+                // Reglas de Conway:
+                if tablero[r][c] {
+                    // Una célula viva muere por soledad (<2) o sobrepoblación (>3)
+                    if vecinas_vivas < 2 || vecinas_vivas > 3 {
+                        siguiente_tablero[r][c] = false;
+                    }
+                } else {
+                    // Una célula muerta revive si tiene exactamente 3 vecinas vivas
+                    if vecinas_vivas == 3 {
+                        siguiente_tablero[r][c] = true;
+                    }
+                }
+            }
+        }
+
+        // Actualizamos el tablero real con el nuevo estado
+        tablero = siguiente_tablero;
+
+        // Pausa de 200 milisegundos para poder ver la animación
+        thread::sleep(Duration::from_millis(200));
+    }
+}
+
+// 4. Tu misión lógica: Contar cuántas de las 8 celdas de alrededor están vivas
+fn contar_vecinas(tablero: &[[bool; COLUMNAS]; FILAS], fila: usize, col: usize) -> u8 {
+    let mut vivas = 0;
+
+    // Recorremos una cuadrícula de 3x3 alrededor de la célula actual
+    for i in -1..=1 {
+        for j in -1..=1 {
+            if i == 0 && j == 0 { continue; } // Ignorar la célula central (ella misma)
+
+            let nueva_fila = fila as i32 + i;
+            let nueva_col = col as i32 + j;
+
+            // Verificar que no nos salgamos de los bordes de la matriz
+            if nueva_fila >= 0 && nueva_fila < FILAS as i32 && nueva_col >= 0 && nueva_col < COLUMNAS as i32 {
+                if tablero[nueva_fila as usize][nueva_col as usize] {
+                    vivas += 1;
+                }
+            }
+        }
+    }
+
+    vivas
+}
