@@ -1,29 +1,49 @@
 use std::thread;
 use std::time::Duration;
-const FILAS: usize =20;
-const COLUMNAS: usize = 40; 
+const FILAS: usize = 20;
+const COLUMNAS: usize = 40;
 
 fn main() {
     let mut tablero = [[false; COLUMNAS]; FILAS];
     tablero[10][19] = true;
     tablero[10][20] = true;
-    tablero[10][21] = true; 
-    println!("{:?}", tablero);
-    contar_vecinas(&tablero, 3, 4);
+    tablero[10][21] = true;
+    tablero[1][20] = true;
+    tablero[9][20] = true;
+    loop {
+        print!("{}[2J{}[1;1H", 27 as char, 27 as char);
+        for fila in 0..FILAS {
+            for col in 0.. COLUMNAS {
+                if tablero[fila][col] {
+                    print!("LL");
+                }else{
+                    print!(" ")
+                }
+            }
+            println!();
+        }
+    }
 }
 
-fn contar_vecinas(tablero: &[[bool;COLUMNAS]; FILAS], fila: usize, columna: usize) {
+fn contar_vecinas(tablero: &[[bool; COLUMNAS]; FILAS], fila: usize, columna: usize) {
     let mut vivas = 0;
-    for  i in 0..COLUMNAS {
-        for j in 0..FILAS {
-            let celula: bool = tablero[j][i];
-            if celula{
-                println!("hola mundillo");
-                println!("{:?}, {:?}" , fila, columna);
-            }else{
-                println!("adios mundillo");
+    for i in -1..=1 {
+        for j in -1..=1 {
+            if i == 0 && j == 0 {
+                continue;
+            } // ignora la celula central (ella misma)
+            let nueva_fila = fila as i32 + i;
+            let nueva_col = columna as i32 + j;
+            if nueva_fila >= 0
+                && nueva_fila < FILAS as i32
+                && nueva_col >= 0
+                && nueva_col < COLUMNAS as i32
+            {
+                if tablero[nueva_fila as usize][nueva_col as usize] {
+                    vivas += 1;
+                }
             }
         }
-    };
+    }
     vivas;
 }
