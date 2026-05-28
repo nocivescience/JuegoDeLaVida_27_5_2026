@@ -22,10 +22,27 @@ fn main() {
             }
             println!();
         }
+        let mut siguiente_tablero= tablero;
+        for r in 0..FILAS {
+            for c in 0..COLUMNAS {
+                let vecinas_vivas = contar_vecinas(&tablero, r, c );
+                if tablero[r][c] {
+                    if vecinas_vivas< 2 || vecinas_vivas> 3 {
+                        siguiente_tablero[r][c] = false;
+                    }
+                } else {
+                    if vecinas_vivas == 3 {
+                        siguiente_tablero[r][c] = true;
+                    }
+                }
+            }
+        }
+        tablero= siguiente_tablero;
+        thread::sleep(Duration::from_millis((200)));
     }
 }
 
-fn contar_vecinas(tablero: &[[bool; COLUMNAS]; FILAS], fila: usize, columna: usize) {
+fn contar_vecinas(tablero: &[[bool; COLUMNAS]; FILAS], fila: usize, columna: usize) -> u8 {
     let mut vivas = 0;
     for i in -1..=1 {
         for j in -1..=1 {
@@ -41,9 +58,10 @@ fn contar_vecinas(tablero: &[[bool; COLUMNAS]; FILAS], fila: usize, columna: usi
             {
                 if tablero[nueva_fila as usize][nueva_col as usize] {
                     vivas += 1;
+                    contar_vecinas;
                 }
             }
         }
     }
-    vivas;
+    vivas
 }
